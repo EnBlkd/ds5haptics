@@ -9,6 +9,7 @@
 static int failures = 0;
 #define CHECK(c, ...) do { if (!(c)) { std::printf("FALLO: " __VA_ARGS__); std::printf("\n"); ++failures; } } while (0)
 int main() {
+    ds5::setLanguage(ds5::kLangEs);   // estas pruebas miran los textos y el .ini en español
     auto ps = ds5::ProfileSet::parse(std::string(ds5::kDefaultIni) + "\n[phantom]\nparlante = 3\n\n[stellar]\nparlante = 1\n");
     std::string m;
     auto v = ps.resolve("PhantomBladeZero-Win64-Shipping.exe", &m);
@@ -85,14 +86,18 @@ int main() {
               pe.autoXbox && pe.language == -1, "ini en inglés por defecto");
         auto pf = ds5::ProfileSet::parse("[general]\nlanguage = en\nauto_xbox = no\nlow_battery = 20\n[game]\nspeaker = 4\nmode = xbox\nmax_controller_volume = yes\n");
         auto v = pf.resolve("MyGame.exe");
-        CHECK(pf.language == 1 && !pf.autoXbox && pf.lowBattery == 20, "claves en inglés en [general]");
+        CHECK(pf.language == ds5::kLangEn && !pf.autoXbox && pf.lowBattery == 20, "claves en inglés en [general]");
         CHECK(v.speakerGain == 4.0f && v.mode == ds5::kModeXbox && v.maxSpeakerVolume, "claves en inglés en un perfil");
-        CHECK(ds5::ProfileSet::parse("[general]\nidioma = es\n").language == 0, "idioma = es");
+        CHECK(ds5::ProfileSet::parse("[general]\nidioma = es\n").language == ds5::kLangEs, "idioma = es");
+        CHECK(ds5::ProfileSet::parse("[general]\nlanguage = ko\n").language == ds5::kLangKo && ds5::ProfileSet::parse("[general]\nlanguage = zh-TW\n").language == ds5::kLangZhHant, "language = ko / zh-TW");
         CHECK(ds5::ProfileSet::parse("[general]\nidioma = auto\n").language == -1, "idioma = auto");
-        ds5::setEnglish(true);
+        ds5::setLanguage(ds5::kLangEn);
         CHECK(std::string(ds5::defaultIni()) == ds5::kDefaultIniEn && ds5::autoProfileBlock("X.exe").find("mode = xbox") != std::string::npos,
               "textos en inglés");
-        ds5::setEnglish(false);
+        ds5::setLanguage(ds5::kLangKo);   // cualquier idioma que no sea español: archivo con claves en inglés
+        CHECK(std::string(ds5::defaultIni()) == ds5::kDefaultIniEn && ds5::autoProfileBlock("X.exe").find("mode = xbox") != std::string::npos, "ini en inglés con otros idiomas");
+        ds5::setLanguage(ds5::kLangEs);
+        CHECK(std::string(ds5::defaultIni()) == ds5::kDefaultIniEs, "ini en español");
         CHECK(ds5::autoProfileBlock("X.exe").find("modo = xbox") != std::string::npos, "textos en español");
     }
 
@@ -103,20 +108,13 @@ int main() {
         auto e = ds5::ProfileSet::parse(ds5::kDefaultIniEn);
         CHECK(e.voice && e.restoreAudio && e.autoMode == ds5::kModeXbox, "valores nuevos por defecto (en)");
         auto f = ds5::ProfileSet::parse("[general]\nvoz = no\nrestaurar_audio = no\nmodo_automatico = ps4\nidioma = argento\n");
-        CHECK(!f.voice && !f.restoreAudio && f.autoMode == ds5::kModePs4 && f.autoXbox && f.language == 2, "claves nuevas en español");
+        CHECK(!f.voice && !f.restoreAudio && f.autoMode == ds5::kModePs4 && f.autoXbox && f.language == ds5::kLangEsAr, "claves nuevas en español");
         auto g = ds5::ProfileSet::parse("[general]\nvoice = no\nrestore_audio = yes\nauto_mode = no\n");
         CHECK(!g.voice && g.restoreAudio && !g.autoXbox, "claves nuevas en inglés; auto_mode = no apaga el cambio automático");
         CHECK(ds5::autoProfileBlock("X.exe", ds5::kModePs4).find("modo = ps4") != std::string::npos, "perfil automático en ps4");
         // Un ini viejo + el bloque de actualización 4 conserva los perfiles y suma lo nuevo
         auto h = ds5::ProfileSet::parse(std::string("[general]\nvoz = si\n[pbz]\nparlante = 7\n") + ds5::kIniUpgradeBlock4);
         CHECK(h.voice && h.restoreAudio && h.resolve("PBZ.exe").speakerGain == 7.0f, "actualización 4");
-        ds5::setArgento(true);
-        CHECK(std::string(ds5::tra("a", "b", "c")) == "c", "tra argento");
-        ds5::setEnglish(true);
-        CHECK(std::string(ds5::tra("a", "b", "c")) == "b" && !ds5::isArgento(), "inglés gana sobre argento");
-        ds5::setEnglish(false);
-        ds5::setArgento(false);
-        CHECK(std::string(ds5::tra("a", "b", "c")) == "a", "tra español");
     }
 
     // Limitador suave: lo bajo sube casi lineal, lo fuerte no pasa de 1

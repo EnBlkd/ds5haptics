@@ -148,15 +148,15 @@ private:
         Com<IAudioCaptureClient> cap;
         HRESULT hr = CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL,
                                       __uuidof(IMMDeviceEnumerator), en.putVoid());
-        if (FAILED(hr)) { log(tr("WASAPI: no se pudo crear el enumerador", "WASAPI: could not create the device enumerator")); return false; }
+        if (FAILED(hr)) { log(tr("WASAPI: could not create the device enumerator")); return false; }
         hr = deviceId_.empty() ? en->GetDefaultAudioEndpoint(eRender, eConsole, dev.put())
                                : en->GetDevice(deviceId_.c_str(), dev.put());
-        if (FAILED(hr)) { log(tr("WASAPI: dispositivo de salida no disponible", "WASAPI: output device not available")); return false; }
+        if (FAILED(hr)) { log(tr("WASAPI: output device not available")); return false; }
         hr = dev->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, client.putVoid());
-        if (FAILED(hr)) { log(tr("WASAPI: Activate falló", "WASAPI: Activate failed")); return false; }
+        if (FAILED(hr)) { log(tr("WASAPI: Activate failed")); return false; }
 
         WAVEFORMATEX* wfx = nullptr;
-        if (FAILED(client->GetMixFormat(&wfx)) || !wfx) { log(tr("WASAPI: GetMixFormat falló", "WASAPI: GetMixFormat failed")); return false; }
+        if (FAILED(client->GetMixFormat(&wfx)) || !wfx) { log(tr("WASAPI: GetMixFormat failed")); return false; }
         const unsigned rate = wfx->nSamplesPerSec;
         const unsigned ch = wfx->nChannels;
         const unsigned bits = wfx->wBitsPerSample;
@@ -169,11 +169,11 @@ private:
         // 20 ms de búfer compartido en modo loopback
         hr = client->Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 200000, 0, wfx, nullptr);
         CoTaskMemFree(wfx);
-        if (FAILED(hr)) { log(tr("WASAPI: Initialize (loopback) falló", "WASAPI: Initialize (loopback) failed")); return false; }
+        if (FAILED(hr)) { log(tr("WASAPI: Initialize (loopback) failed")); return false; }
         if (FAILED(client->GetService(__uuidof(IAudioCaptureClient), cap.putVoid()))) {
-            log(tr("WASAPI: GetService falló", "WASAPI: GetService failed")); return false;
+            log(tr("WASAPI: GetService failed")); return false;
         }
-        if (!isFloat && bits != 16 && bits != 24 && bits != 32) { log(tr("WASAPI: formato no soportado", "WASAPI: unsupported format")); return false; }
+        if (!isFloat && bits != 16 && bits != 24 && bits != 32) { log(tr("WASAPI: unsupported format")); return false; }
 
         int l = chL_ >= 0 ? chL_ : 0;
         int r = chR_ >= 0 ? chR_ : (ch > 1 ? 1 : 0);
@@ -182,7 +182,7 @@ private:
 
         formatDesc_ = narrowW(friendlyName(dev.get())) + " — " + std::to_string(rate) + " Hz, " +
                       std::to_string(ch) + " canales, " + (isFloat ? "float" : std::to_string(bits) + " bits") +
-                      tr(" (usando canales ", " (using channels ") + std::to_string(l + 1) + tr(" y ", " and ") + std::to_string(r + 1) + ")";
+                      tr(" (using channels ") + std::to_string(l + 1) + tr(" and ") + std::to_string(r + 1) + ")";
         // Volumen del sistema para esta salida (opcional: si falla, se sigue sin compensar)
         Com<IAudioEndpointVolume> vol;
         if (FAILED(dev->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, nullptr, vol.putVoid()))) vol.reset();
@@ -202,9 +202,9 @@ private:
         readVolume();
         comp = compTarget;
 
-        if (FAILED(client->Start())) { log(tr("WASAPI: Start falló", "WASAPI: Start failed")); return false; }
+        if (FAILED(client->Start())) { log(tr("WASAPI: Start failed")); return false; }
         if (ready_ == 0) ready_ = 1;
-        log(tr("Capturando: ", "Capturing: ") + formatDesc_);
+        log(tr("Capturing: ") + formatDesc_);
 
         std::vector<float> st;
         while (running_) {
@@ -241,7 +241,7 @@ private:
             if (FAILED(hr)) break;
         }
         client->Stop();
-        if (running_) log(tr("WASAPI: se perdió el dispositivo (¿cambió la salida predeterminada?). Reintentando...", "WASAPI: device lost (did the default output change?). Retrying..."));
+        if (running_) log(tr("WASAPI: device lost (did the default output change?). Retrying..."));
         return true;
     }
 

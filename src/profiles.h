@@ -69,8 +69,8 @@ struct ProfileSet {
     int lowBattery = 15;        // % desde el que parpadea el LED del micrófono (0 = desactivado)
     bool autoXbox = true;       // juegos sin perfil que no usan el DualSense cambian de modo solos
     int autoMode = kModeXbox;   // a qué modo pasan esos juegos (xbox o ps4)
-    int language = -1;          // -1 = el de Windows, 0 = español, 1 = inglés, 2 = argento
-    bool voice = true;          // avisos hablados por el parlante del mando
+    int language = -1;          // -1 = el de Windows; si no, un ds5::Lang (i18n.h)
+    bool voice = true;          // avisos por el parlante del mando (sonidos cortos)
     float voiceVolume = 2.0f;   // volumen de los avisos (1 = como sale de Windows, hasta 10)
     bool batterySaver = true;   // no mandar háptica ni parlante mientras todo es silencio
     int lightBrightness = 100;  // brillo de la barra de luz, en % (0 = apagada)
@@ -80,9 +80,10 @@ struct ProfileSet {
     int autoWaitSec = 50;       // segundos que se espera antes del cambio automático de modo
     bool shake = true;          // agitar el mando cambia de modo
     bool micButtonStats = true; // el botón de micrófono muestra u oculta las estadísticas
+    bool settingsMenu = true;   // mantener el botón de micrófono abre el menú de ajustes
     bool dsxMods = true;        // experimental: recibir los mods hechos para DSX (UDP 6969)
     // Háptica simulada con paquetes 0x32 (solo háptica). Probado: si antes el mando recibió
-    // paquetes 0x36 (con audio, por ejemplo un aviso hablado), deja de hacer caso a los 0x32
+    // paquetes 0x36 (con audio, por ejemplo un sonido de aviso), deja de hacer caso a los 0x32
     // a los pocos segundos. Por eso queda apagado: experimental.
     bool fastHaptics = false;
     std::string statsHotkey;    // atajo de teclado (vacío = ninguno)
@@ -195,7 +196,12 @@ struct ProfileSet {
                     else if (!parseBool(val)) ps.autoXbox = false;   // "no"
                 }
             } else if (key == "voz" || key == "voice") {
-                if (inGeneral) ps.voice = parseBool(val);
+                if (inGeneral) {
+                    // "hablada" / "speech" era la voz de Windows de versiones anteriores (ya no está):
+                    // quien la tenía sigue con avisos, ahora como sonidos
+                    const std::string v = lower(trim(val));
+                    ps.voice = v == "hablada" || v == "speech" || parseBool(val);
+                }
             } else if (key == "volumen_voz" || key == "voice_volume") {
                 if (inGeneral) ps.voiceVolume = std::max(1.0f, parseGain(val));
             } else if (key == "ahorro_bateria" || key == "ahorro_batería" || key == "ahorro_bater\xc3\xad" "a" || key == "battery_saver") {
@@ -226,15 +232,14 @@ struct ProfileSet {
             } else if (key == "boton_microfono_estadisticas" || key == "botón_micrófono_estadisticas" || key == "mic_button_stats" ||
                        key == "boton_ps_estadisticas" || key == "ps_button_stats") {   // nombres de las pruebas de la v1.1
                 if (inGeneral) ps.micButtonStats = parseBool(val);
+            } else if (key == "menu_ajustes" || key == "men\xc3\xba_ajustes" || key == "settings_menu") {
+                if (inGeneral) ps.settingsMenu = parseBool(val);
             } else if (key == "mods_dsx" || key == "dsx_mods") {
                 if (inGeneral) ps.dsxMods = parseBool(val);
             } else if (key == "atajo_estadisticas" || key == "atajo_estadísticas" || key == "stats_hotkey") {
                 if (inGeneral) ps.statsHotkey = lower(trim(val));
             } else if (key == "idioma" || key == "language") {
-                std::string v = lower(trim(val));
-                if (inGeneral) ps.language = (v == "en" || v == "english" || v == "ingles" || v == "inglés" || v == "ingl\xc3\xa9s") ? 1
-                                           : (v == "argento" || v == "es-ar" || v == "ar" || v == "rioplatense") ? 2
-                                           : (v == "es" || v == "spanish" || v == "espanol" || v == "español" || v == "espa\xc3\xb1ol") ? 0 : -1;
+                if (inGeneral) ps.language = langFromName(lower(trim(val)));   // "auto" (o cualquier otra cosa) = -1
             }
         }
         return ps;
@@ -310,6 +315,8 @@ static const char* const kDefaultIniEs =
     "# agitar = si/no: agitar fuerte el mando cambia de modo (xbox -> ps4 -> ps5) y lo anota\r\n"
     "#        en el perfil del juego. Solo en [general].\r\n"
     "# boton_microfono_estadisticas = si/no: el boton de microfono muestra u oculta las estadisticas.\r\n"
+    "# menu_ajustes = si/no: mantener apretado el boton de microfono (~1 s) abre el menu de ajustes\r\n"
+    "#        (cruceta para elegir y cambiar, circulo para guardar y cerrar). Solo en [general].\r\n"
     "# atajo_estadisticas = atajo de teclado para las estadisticas (ej. ctrl+alt+d; vacio = ninguno).\r\n"
     "# mods_dsx = si/no (experimental): recibe los mods hechos para DSX (gatillos y luces que\r\n"
     "#        manda el mod por UDP 127.0.0.1:6969). No uses DSX a la vez. Solo en [general].\r\n"
@@ -322,11 +329,12 @@ static const char* const kDefaultIniEs =
     "# luz_ritmo = si/no: con luz_pantalla, el brillo late con los golpes del juego.\r\n"
     "# modo_automatico = xbox / ps4: a que modo pasan esos juegos (ps4 = iconos de PlayStation\r\n"
     "#        en los juegos que admiten el mando de PS4). Solo en [general].\r\n"
-    "# voz = si/no: avisos hablados por el parlante del mando (modo, bateria baja).\r\n"
+    "# voz = si/no: sonidos de aviso por el parlante del mando (activado, modo, bateria baja).\r\n"
     "# volumen_voz = volumen de esos avisos (1 a 10). Solo en [general].\r\n"
     "# restaurar_audio = si/no: si Windows elige al mando como salida o microfono, vuelve\r\n"
     "#        al que tenias. Solo en [general].\r\n"
-    "# idioma = es / en / argento / auto: idioma de los mensajes (auto = el de Windows).\r\n"
+    "# idioma = auto / es / argento / en / ko / ja / zh / zh-tw / de / fr / pt / it / ru: idioma de\r\n"
+    "#          los mensajes (auto = el de Windows).\r\n"
     "#        Solo en [general].\r\n"
     "\r\n"
     "[general]\r\n"
@@ -346,6 +354,7 @@ static const char* const kDefaultIniEs =
     "espera_automatico = 50\r\n"
     "agitar = si\r\n"
     "boton_microfono_estadisticas = si\r\n"
+    "menu_ajustes = si\r\n"
     "atajo_estadisticas =\r\n"
     "mods_dsx = si\r\n"
     "ahorro_bateria = si\r\n"
@@ -391,6 +400,8 @@ static const char* const kDefaultIniEn =
     "# shake = yes/no: shaking the controller hard switches mode (xbox -> ps4 -> ps5) and\r\n"
     "#        saves it in the game's profile. Only in [general].\r\n"
     "# mic_button_stats = yes/no: the mic button shows or hides the stats.\r\n"
+    "# settings_menu = yes/no: holding the mic button (~1 s) opens the settings menu (d-pad to\r\n"
+    "#        move and change, circle to save and close). Only in [general].\r\n"
     "# stats_hotkey = keyboard shortcut for the stats (e.g. ctrl+alt+d; empty = none).\r\n"
     "# dsx_mods = yes/no (experimental): accept mods made for DSX (the triggers and lights the\r\n"
     "#        mod sends over UDP 127.0.0.1:6969). Don't run DSX at the same time. Only in [general].\r\n"
@@ -403,11 +414,12 @@ static const char* const kDefaultIniEn =
     "# light_rhythm = yes/no: with screen_light, the brightness pulses with the game's hits.\r\n"
     "# auto_mode = xbox / ps4: which mode those games switch to (ps4 = PlayStation icons in\r\n"
     "#        games that support the PS4 controller). Only in [general].\r\n"
-    "# voice = yes/no: spoken notices through the controller speaker (mode, low battery).\r\n"
+    "# voice = yes/no: notice sounds through the controller speaker (on, mode, low battery).\r\n"
     "# voice_volume = volume of those notices (1 to 10). Only in [general].\r\n"
     "# restore_audio = yes/no: if Windows picks the controller as the audio output or mic,\r\n"
     "#        switch back to the one you had. Only in [general].\r\n"
-    "# language = en / es / argento / auto: message language (auto = the Windows language).\r\n"
+    "# language = auto / en / es / argento / ko / ja / zh / zh-tw / de / fr / pt / it / ru: message\r\n"
+    "#            language (auto = the Windows display language).\r\n"
     "#        Only in [general].\r\n"
     "\r\n"
     "[general]\r\n"
@@ -427,6 +439,7 @@ static const char* const kDefaultIniEn =
     "auto_wait = 50\r\n"
     "shake = yes\r\n"
     "mic_button_stats = yes\r\n"
+    "settings_menu = yes\r\n"
     "stats_hotkey =\r\n"
     "dsx_mods = yes\r\n"
     "battery_saver = yes\r\n"
@@ -441,7 +454,8 @@ static const char* const kDefaultIniEn =
     "# [gamename]\r\n"
     "# mode = xbox\r\n";
 
-inline const char* defaultIni() { return tr(kDefaultIniEs, kDefaultIniEn); }
+// A new ds5haptics.ini has Spanish key names only when the messages are in Spanish
+inline const char* defaultIni() { return isSpanish() ? kDefaultIniEs : kDefaultIniEn; }
 // Compatibilidad con el nombre anterior (tests)
 static const char* const kDefaultIni = kDefaultIniEs;
 
@@ -483,7 +497,7 @@ static const char* const kIniUpgradeBlock3 =
 static const char* const kIniUpgradeBlock4 =
     "\r\n"
     "# --- Opciones nuevas / New options (v1.0.1) ---\r\n"
-    "# voz = si/no: avisos hablados por el parlante del mando (modo, bateria baja).\r\n"
+    "# voz = si/no: sonidos de aviso por el parlante del mando (modo, bateria baja).\r\n"
     "# volumen_voz = volumen de esos avisos (1 a 10). Solo en [general].\r\n"
     "# restaurar_audio = si/no: si Windows elige al mando como salida o microfono, vuelve al anterior.\r\n"
     "# modo_automatico = xbox / ps4: a que modo pasan los juegos que no usan el DualSense.\r\n"
@@ -543,7 +557,7 @@ static const char* const kIniUpgradeBlock6 =
 // une a la anterior y el último "modo" gana.
 inline std::string shakeProfileBlock(const std::string& section, int mode) {
     const std::string m = padModeName(mode);
-    if (isEnglish())
+    if (!isSpanish())
         return "\r\n# Chosen by shaking the controller\r\n[" + section + "]\r\nmode = " + m + "\r\n";
     return "\r\n# Elegido agitando el mando\r\n[" + section + "]\r\nmodo = " + m + "\r\n";
 }
@@ -596,7 +610,7 @@ inline bool parseHotkey(const std::string& text, unsigned& mods, unsigned& vk, s
 // Perfil que se agrega solo cuando un juego no usó el DualSense.
 inline std::string autoProfileBlock(const std::string& exeName, int mode = kModeXbox) {
     const std::string m = padModeName(mode == kModePs4 ? kModePs4 : kModeXbox);
-    if (isEnglish())
+    if (!isSpanish())
         return "\r\n# Added automatically: " + exeName + " did not use the DualSense\r\n[" +
                ProfileSet::baseName(exeName) + "]\r\nmode = " + m + "\r\n";
     return "\r\n# Agregado automaticamente: " + exeName + " no uso el DualSense\r\n[" +

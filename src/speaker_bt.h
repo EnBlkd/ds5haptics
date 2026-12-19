@@ -58,9 +58,11 @@ public:
     // in: 512 frames estéreo intercalados. out: 200 bytes. Devuelve false si falló.
     bool encode(const float* in, uint8_t out[kOpusBytes]) {
         if (!enc_) return false;
-        // 512 -> 480 por interpolación lineal (el mando lo reproduce más lento: ~45 kHz)
+        // 512 -> 480 por interpolación lineal (el mando lo reproduce más lento: ~45 kHz).
+        // Paso exacto de 512/480: la muestra que sigue a la última de este bloque es la primera
+        // del próximo, así el paso es parejo también de un bloque al otro.
         float rs[kOpusFrames * 2];
-        const double step = double(kSpeakerInFrames - 1) / double(kOpusFrames - 1);
+        const double step = double(kSpeakerInFrames) / double(kOpusFrames);
         for (size_t i = 0; i < kOpusFrames; ++i) {
             double x = i * step;
             size_t k = size_t(x);

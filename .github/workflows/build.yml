@@ -33,6 +33,9 @@ jobs:
           ./build/test_pads_unit
           ./build/test_voice
           ./build/test_v11
+          ./build/test_menu
+          ./build/test_i18n
+          python3 scripts/check_i18n.py
           ./build/test_dsx
           ./build/test_ambient
           if [ -x ./build/test_speaker ]; then ./build/test_speaker; fi

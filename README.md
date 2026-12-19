@@ -39,11 +39,11 @@ Windows and forwards everything the game sends to the real controller over Bluet
 | 🧪 **DSX mods (experimental)** | Mods made for DSX (adaptive triggers and light bar for games like RDR2) work with ds5haptics too, with no DSX. They even work in PS4/Xbox mode. |
 | 📋 **Per-game profiles** | Speaker volume, haptics intensity and mode per game, applied automatically. |
 | 🔋 **Low battery warning** | At 15% or less, the mic button light pulses and the controller tells you. |
-| 🗣️ **Spoken notices** | The controller speaker says when ds5haptics is on, the mode it switched to and low battery, in your language. |
+| 🔔 **Notice sounds** | Short, soft chimes on the controller speaker when ds5haptics turns on, switches mode or the battery is low. |
 | 🎧 **Your audio stays put** | If Windows picks the controller as your speakers or mic, ds5haptics switches back to the ones you had. |
 | 📊 **On-screen stats** | Tray icon and a translucent panel with the **mic button**: battery, mode, haptics, triggers, speaker and latency. |
 | 🚀 **Starts with Windows** | Runs in the background and connects by itself when you turn the controller on. |
-| 🌐 **English and Spanish** | Follows the Windows language. There's even an Argentine Spanish mode (`idioma = argento`). |
+| 🌐 **11 languages** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Follows the Windows display language, or pick one with `language = ko` (codes: `en es ko ja zh zh-tw de fr pt it ru`). There's even an Argentine Spanish mode (`language = argento`). |
 
 ## Requirements
 
@@ -70,6 +70,14 @@ Windows and forwards everything the game sends to the real controller over Bluet
   keyboard shortcut with `stats_hotkey`, e.g. `ctrl+alt+d`). Right click on the icon: *Show stats*,
   *Start with Windows* and *Exit*. The PS button stays free for the game. Turn the mic button off
   with `mic_button_stats = no`.
+- **Settings menu:** **hold the mic button** for about a second and the panel turns into a settings
+  menu. D-pad up/down picks a setting, left/right changes it, and circle (or the mic button) saves
+  and closes. While it is open the game gets nothing from the controller. Haptics, speaker, mode
+  and sensitivity are saved in the profile of the game that is open (or in `[general]` if there is
+  none); light bar brightness, screen light, notice sounds, their volume and the language always apply to every game. Haptics
+  brightness and notice volume change as you move, so you can feel, see and hear them; each haptics step
+  gives a short pulse at that strength, and the language switches right away; the mode switches when you
+  close the menu. It closes by itself after 10 seconds without input. Off with `settings_menu = no`.
 - **Battery:** while there is no haptics or sound, ds5haptics stops sending to the controller so
   its Bluetooth radio can rest (`battery_saver`, on by default; the stats show how much it saved).
   `light_brightness = 30` dims the light bar (0 turns it off). Lowering the profile's `haptics`
@@ -92,13 +100,15 @@ Windows and forwards everything the game sends to the real controller over Bluet
   of you actually using the controller (`auto_wait`), so loading screens and shader compilation on
   the first run don't count. If a game ended up in the wrong mode, shake the controller until it's
   right, or change its `mode` in `ds5haptics.ini`.
-- **Shake the controller** hard to switch mode: Xbox → PS4 → PS5. The spoken notice tells you the
+- **Shake the controller** hard to switch mode: Xbox → PS4 → PS5. The notice sound tells you the
   new mode, and it's saved in that game's profile. Off with `shake = no`.
 - **Simulated haptics** (PS4/Xbox mode): on/off with `simulated_haptics`, and `sensitivity = 1` to `10`
   for how easily hits go full strength, per game. It uses the game's own sound only on recent
   Windows 10 and 11; on older versions it uses all PC sound. `simulated_speaker = yes` also sends
   high-pitched sounds to the controller speaker (experimental, off by default). With `speaker_voices = yes`, voices and ambience play too.
-- **Spoken notices:** louder or softer with `voice_volume = 1` to `10` (default 2); off with `voice = no`.
+- **Notice sounds:** two rising notes when ds5haptics turns on, the same two falling when a game closes;
+  three rising notes for PS5 mode, two for PS4, one note twice for Xbox; three falling notes for low
+  battery. Louder or softer with `voice_volume = 1` to `10` (default 2); off with `voice = no`.
 - **Log:** `C:\ds5haptics\ds5haptics.log` shows what's going on.
 
 ## FAQ
@@ -178,11 +188,11 @@ y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **
 | 🧪 **Mods de DSX (experimental)** | Los mods hechos para DSX (gatillos adaptativos y luces en juegos como RDR2) andan también con ds5haptics, sin DSX. Incluso en modo PS4/Xbox. |
 | 📋 **Perfiles por juego** | Volumen del parlante, intensidad de la háptica y modo, por juego. Se aplican solos. |
 | 🔋 **Aviso de batería baja** | Con 15% o menos, la luz del botón de micrófono parpadea y el mando te lo dice. |
-| 🗣️ **Avisos hablados** | El parlante del mando avisa cuando ds5haptics se activa, el modo al que cambió y la batería baja, en tu idioma. |
+| 🔔 **Sonidos de aviso** | Campanitas cortas y suaves por el parlante del mando cuando ds5haptics se activa, cambia de modo o queda poca batería. |
 | 🎧 **Tu audio no se mueve** | Si Windows elige al mando como parlantes o micrófono, ds5haptics vuelve a poner los que tenías. |
 | 📊 **Estadísticas en pantalla** | Ícono en la bandeja y un cuadro semitransparente con el **botón de micrófono**: batería, modo, háptica, gatillos, parlante y latencia. |
 | 🚀 **Arranca con Windows** | Corre en segundo plano y se conecta solo cuando prendés el mando. |
-| 🌐 **Español e inglés** | Según el idioma de Windows. Y en argento, con `idioma = argento`. |
+| 🌐 **11 idiomas** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Según el idioma de Windows, o el que elijas con `idioma = ko` (códigos: `en es ko ja zh zh-tw de fr pt it ru`). Y en argento, con `idioma = argento`. |
 
 ## Qué hace falta
 
@@ -209,6 +219,15 @@ y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **
   podés poner un atajo de teclado con `atajo_estadisticas`, ej. `ctrl+alt+d`). Clic derecho en el
   ícono: *Ver estadísticas*, *Iniciar con Windows* y *Salir*. El botón PS queda libre para el juego.
   El botón de micrófono se desactiva con `boton_microfono_estadisticas = no`.
+- **Menú de ajustes:** **mantené apretado el botón de micrófono** cerca de un segundo y el cuadro
+  pasa a ser un menú de ajustes. Con la cruceta, arriba/abajo elige y izquierda/derecha cambia;
+  círculo (o el botón de micrófono) guarda y cierra. Mientras está abierto, el juego no recibe nada
+  del mando. Háptica, parlante, modo y sensibilidad se guardan en el perfil del juego abierto (o en
+  `[general]` si no hay ninguno); el brillo de la luz, la luz según la pantalla, los sonidos
+  de aviso, su volumen y el idioma valen siempre para todos los juegos. La háptica y el brillo cambian mientras elegís,
+  para sentirlos y verlos (cada escalón de la háptica da un golpecito con esa intensidad, y el idioma
+  cambia en el momento); el modo cambia al cerrar el menú. Se cierra solo a los 10 segundos sin
+  tocar nada. Se apaga con `menu_ajustes = no`.
 - **Batería:** mientras no hay háptica ni sonido, ds5haptics deja de mandarle datos al mando para
   que su radio Bluetooth descanse (`ahorro_bateria`, activado por defecto; las estadísticas muestran
   cuánto ahorró). `brillo_luz = 30` baja el brillo de la barra de luz (0 la apaga). Bajar `haptica`
@@ -231,14 +250,17 @@ y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **
   de estar usando el mando (`espera_automatico`): las cargas y la compilación de shaders de la primera
   vez no cuentan. Si un juego quedó en el modo equivocado, agitá el mando hasta el modo correcto o
   cambiá su `modo` en `ds5haptics.ini`.
-- **Agitá el mando** con fuerza para cambiar de modo: Xbox → PS4 → PS5. El aviso hablado te dice el
+- **Agitá el mando** con fuerza para cambiar de modo: Xbox → PS4 → PS5. El sonido de aviso te indica el
   modo nuevo, y queda anotado en el perfil del juego. Se apaga con `agitar = no`.
 - **Háptica simulada** (modo PS4/Xbox): se activa o apaga con `haptica_simulada`, y
   `sensibilidad = 1` a `10` define qué tan fácil un golpe va a fondo, por juego. Usa solo el sonido
   del juego en Windows 10 reciente y 11; en versiones más viejas, todo el sonido de la PC.
   `parlante_simulado = si` manda además los sonidos agudos al parlante (experimental, apagado por defecto). Con
   `parlante_voces = si` salen también las voces y el ambiente.
-- **Avisos hablados:** más fuerte o más bajo con `volumen_voz = 1` a `10` (por defecto 2); se apagan con `voz = no`.
+- **Sonidos de aviso:** dos notas que suben cuando ds5haptics se activa, las mismas dos bajando cuando
+  se cierra un juego; tres notas que suben para el modo PS5, dos para PS4, la misma nota dos veces para
+  Xbox; tres notas que bajan para la batería baja. Más fuerte o más bajo con `volumen_voz = 1` a `10`
+  (por defecto 2); se apagan con `voz = no`.
 - **Registro:** `C:\ds5haptics\ds5haptics.log` muestra todo lo que pasa: qué juego detectó,
   qué perfil aplicó, la batería y los errores.
 

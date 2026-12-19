@@ -18,6 +18,7 @@ static void setAccel(uint8_t* u, float gx, float gy, float gz) {
 }
 
 int main() {
+    ds5::setLanguage(ds5::kLangEs);   // estas pruebas miran los textos y el .ini en español
     // ---------------- ¿está jugando? ----------------
     {
         ds5::Gestures g;

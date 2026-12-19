@@ -329,8 +329,8 @@ private:
                 if (iface == kIfSpeaker) altSpeaker_ = uint8_t(index);
                 else if (iface == kIfMic) altMic_ = uint8_t(index);
                 if (cb_.log && (iface == kIfSpeaker || iface == kIfMic))
-                    cb_.log(std::string(iface == kIfSpeaker ? tr("Parlante", "Speaker") : tr("Micrófono", "Microphone")) +
-                            (index ? tr(": el juego empezó a transmitir audio", ": the game started streaming audio") : tr(": transmisión detenida", ": streaming stopped")));
+                    cb_.log(std::string(iface == kIfSpeaker ? tr("Speaker") : tr("Microphone")) +
+                            (index ? tr(": the game started streaming audio") : tr(": streaming stopped")));
                 return ack(c, q);
             }
             case 0x0A: {                                                                 // GET_INTERFACE
@@ -421,7 +421,7 @@ private:
         if (!usbSize) return stall(c, q);
         std::vector<uint8_t> data;
         if (!cb_.getFeature || !cb_.getFeature(id, data) || data.empty()) {
-            log(tr("Feature 0x", "Feature report 0x") + hex(id) + tr(" no disponible en el mando", " not available on the controller"));
+            log(tr("Feature report 0x") + hex(id) + tr(" not available on the controller"));
             return stall(c, q);
         }
         // Por Bluetooth los últimos 4 bytes de estos reportes son un CRC: por USB no existen.

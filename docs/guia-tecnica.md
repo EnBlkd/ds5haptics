@@ -43,6 +43,51 @@ Configuración > Personalización > Barra de tareas > Otros iconos de la bandeja
   bordes (borderless) siempre se ve.
 - Nada depende del color: cada estado se dice con texto. `--no-tray` lo desactiva.
 
+### Idiomas
+
+El inglés es el idioma de origen: el código escribe `tr("English text")` y cada idioma tiene un
+catálogo en `src/lang/` que lleva ese texto a su traducción (`src/i18n.h`).
+
+- **Idiomas:** inglés, español (y rioplatense, `argento`), coreano, japonés, chino simplificado
+  y tradicional, alemán, francés, portugués, italiano y ruso. Códigos para `idioma =` / `language =`
+  y `--lang`: `en es argento ko ja zh zh-tw de fr pt it ru` (`auto` = el idioma de Windows).
+- **Lo que falte se ve en inglés:** un texto que un catálogo no tiene cae al idioma "padre"
+  (rioplatense → español) y después al inglés. Una traducción a medias sirve igual.
+- **Funciones:** `tr()` (UTF-8), `trw()` (ancho, para Win32) y `trc("contexto", "texto")` cuando
+  el mismo texto en inglés se traduce distinto según a qué se refiere (clave `contexto|texto`).
+- **El `.ini`:** las claves se aceptan siempre en español y en inglés. Un `ds5haptics.ini` nuevo
+  se crea con claves en español solo si los mensajes están en español; con cualquier otro
+  idioma, en inglés.
+- **Agregar un idioma:** crear `src/lang/xx.h`, sumarlo a `Lang` y a la tabla de `i18n.h`, y
+  correr `python scripts/check_i18n.py`: avisa si una clave no existe en el código (el texto en
+  inglés cambió) o si los `%d`/`%s` no coinciden. `--missing` lista lo que falta traducir.
+  `tests/test_i18n.cpp` revisa lo mismo al compilar las pruebas.
+
+### Menú de ajustes con el mando
+
+Mantener el **botón de micrófono** ~0,7 s convierte el cuadro de estadísticas en un menú
+(`src/settings_menu.h`, dibujado por `src/tray_ui.h`):
+
+- **Cruceta arriba/abajo:** elegir. **Izquierda/derecha:** cambiar. **Círculo o botón de
+  micrófono:** guardar y cerrar. A los 10 s sin tocar nada se cierra solo.
+- Ajustes: háptica (de a 0,5), parlante (de a 1), modo (ps5/ps4/xbox), brillo de la luz (de a
+  10%), luz según la pantalla, sensibilidad (solo en modo ps4/xbox), sonidos de aviso y su volumen (1 a 10; al cambiarlo
+  suena un toque con el volumen nuevo).
+- **Dónde se guarda:** háptica, parlante, modo y sensibilidad van al perfil del juego abierto (si
+  el juego no tenía perfil, se crea con el nombre de su .exe); sin juego abierto, a `[general]`.
+  Lo demás va siempre a `[general]` (en el menú se marca con `*`).
+- **En vivo:** al cambiar la háptica se siente un golpecito con la intensidad nueva, y el brillo
+  se ve en la barra de luz. El modo "desenchufa" el mando virtual, así que se aplica recién al
+  cerrar, y solo si lo cerraste vos (no si se cerró por tiempo).
+- **El juego no se entera:** con el menú abierto, ds5haptics le pasa al juego un mando en reposo.
+  El botón con que cerraste el menú tampoco le llega.
+- Como ahora hay que distinguir un toque de una pulsación larga, las estadísticas aparecen al
+  **soltar** el botón, y el juego recibe ese toque unos milisegundos después. La pulsación larga
+  no le llega al juego.
+- El archivo se reescribe conservando comentarios y las demás secciones: solo cambia la línea de
+  la clave (o se agrega una al final de su sección).
+- Se desactiva con `menu_ajustes = no` en `[general]`; ahí todo vuelve a funcionar como antes.
+
 ### Perfiles por juego (volumen del parlante y háptica)
 
 Ejecutá **`perfiles.bat`** (o `ds5haptics config`): abre `ds5haptics.ini` en el Bloc de notas.
@@ -214,6 +259,10 @@ reportes HID de salida **0x32** (142 bytes). Cada reporte lleva 32 muestras est�
 | `tests/test_live.cpp` | Simula el ritmo real de captura y envío (incluso con relojes desfasados) y verifica latencia, filtro y compuerta. |
 | `src/virtual_pads.h` | Modos de compatibilidad (DualShock 4 y Xbox 360 virtuales), batería y reportes de vibración/LED. Portable. |
 | `src/profiles.h` | Perfiles por juego (`ds5haptics.ini`). Portable. |
+| `src/voice_chime.h` | Sonidos de aviso (campanitas de dos o tres notas, generadas sin archivos de sonido). Portable. |
+| `src/i18n.h`, `src/lang/*.h` | Idiomas: `tr("English")` y un catálogo por idioma. `scripts/check_i18n.py` y `tests/test_i18n.cpp` los verifican. |
+| `src/settings_menu.h` | Menú de ajustes con el mando: estado del menú, gestos (micrófono corto/largo, cruceta) y escritura de claves en el `.ini`. Portable. |
+| `tests/test_menu.cpp` | Escritura del `.ini` (comentarios y secciones repetidas), navegación del menú y lo que ve el juego mientras está abierto. |
 | `src/tray_ui.h` | Ícono en la bandeja y cuadro de estadísticas (Win32 + GDI, sin frameworks). |
 | `src/speaker_bt.h` | Parlante del mando por Bluetooth: reporte 0x36 con háptica + audio en Opus. Portable. |
 | `tests/test_speaker.cpp` | Comprime y descomprime audio con Opus y verifica el reporte 0x36. |

@@ -280,7 +280,7 @@ private:
             Connection(s).sendAll(r.data(), r.size());
             return;
         }
-        if (code != 0x8003) { log(ds5::tr("USB/IP: comando desconocido ", "USB/IP: unknown command ") + std::to_string(code)); return; }
+        if (code != 0x8003) { log(ds5::tr("USB/IP: unknown command ") + std::to_string(code)); return; }
 
         uint8_t busid[32];                            // OP_REQ_IMPORT
         if (!recvAll(s, busid, 32)) return;
@@ -297,13 +297,13 @@ private:
         Connection conn(s);
         if (!conn.sendAll(r.data(), r.size()) || !ok) return;
 
-        log(ds5::tr("USB/IP: dispositivo importado por el cliente", "USB/IP: device imported by the client"));
+        log(ds5::tr("USB/IP: device imported by the client"));
         imported_ = true;
         dev->attached(&conn);
         urbLoop(s, conn, dev);
         dev->attached(nullptr);
         imported_ = false;
-        log(ds5::tr("USB/IP: cliente desconectado", "USB/IP: client disconnected"));
+        log(ds5::tr("USB/IP: client disconnected"));
     }
 
     void urbLoop(sock_t s, Connection& conn, Device* dev) {
@@ -338,7 +338,7 @@ private:
                 bool removed = dev->unlink(target);
                 conn.retUnlink(seq, removed ? kECONNRESET : 0);
             } else {
-                log(ds5::tr("USB/IP: comando de URB desconocido ", "USB/IP: unknown URB command ") + std::to_string(cmd));
+                log(ds5::tr("USB/IP: unknown URB command ") + std::to_string(cmd));
                 break;
             }
             if (!conn.alive()) break;
