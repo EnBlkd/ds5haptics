@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-5b8cff?style=for-the-badge"></a>
+  <a href="https://github.com/dieldosh/ds5haptics/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-5b8cff?style=for-the-badge"></a>
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-1a2147?style=for-the-badge">
   <a href="LICENSE"><img alt="MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-1a2147?style=for-the-badge"></a>
 </p>
@@ -27,6 +27,20 @@ Over Bluetooth, Windows and PC games only get the basics from the DualSense: on 
 and the speaker only work over a cable. ds5haptics creates a **virtual "wired" DualSense** in
 Windows and forwards everything the game sends to the real controller over Bluetooth.
 
+> **This is a fork of [dieldosh/ds5haptics](https://github.com/dieldosh/ds5haptics).** On top of the original it adds:
+>
+> - a **settings menu on the controller** (hold the mic button): haptics, speaker, mode, light bar,
+>   screen light, sensitivity, notice sounds, their volume and language, with icons and live feedback
+>   (a pulse at the chosen haptics strength, a tick at the chosen volume);
+> - **notice chimes** instead of spoken phrases (the Windows voice is gone), with a volume setting;
+> - **11 languages**, with English as the source text;
+> - quieter speaker steps (down to x0.03) and several fixes to the controller speaker path.
+>
+> There is no packaged release of the fork yet: install the
+> [original release](https://github.com/dieldosh/ds5haptics/releases/latest) as described below, build this
+> fork with `build.bat`, stop ds5haptics (tray icon > *Exit*) and copy the new `ds5haptics.exe` over
+> `C:\ds5haptics\ds5haptics.exe`.
+
 ## Features
 
 | | |
@@ -38,12 +52,13 @@ Windows and forwards everything the game sends to the real controller over Bluet
 | 💥 **Simulated haptics** | In PS4/Xbox mode, the game's sound becomes haptics, on top of the classic rumble: soft for footsteps, rain and wind, full strength for hits and explosions. |
 | 🧪 **DSX mods (experimental)** | Mods made for DSX (adaptive triggers and light bar for games like RDR2) work with ds5haptics too, with no DSX. They even work in PS4/Xbox mode. |
 | 📋 **Per-game profiles** | Speaker volume, haptics intensity and mode per game, applied automatically. |
-| 🔋 **Low battery warning** | At 15% or less, the mic button light pulses and the controller tells you. |
+| 🔋 **Low battery warning** | At 15% or less, the mic button light pulses and a chime plays on the controller. |
 | 🔔 **Notice sounds** | Short, soft chimes on the controller speaker when ds5haptics turns on, switches mode or the battery is low. |
 | 🎧 **Your audio stays put** | If Windows picks the controller as your speakers or mic, ds5haptics switches back to the ones you had. |
+| ⚙️ **Settings menu on the controller** | Hold the **mic button** and change haptics, speaker volume, mode, lights, notice sounds and language with the D-pad, without leaving the game. You feel and hear each change as you make it. |
 | 📊 **On-screen stats** | Tray icon and a translucent panel with the **mic button**: battery, mode, haptics, triggers, speaker and latency. |
 | 🚀 **Starts with Windows** | Runs in the background and connects by itself when you turn the controller on. |
-| 🌐 **11 languages** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Follows the Windows display language, or pick one with `language = ko` (codes: `en es ko ja zh zh-tw de fr pt it ru`). There's even an Argentine Spanish mode (`language = argento`). |
+| 🌐 **11 languages** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Follows the Windows display language, or pick one in the settings menu or with `language = ko` (codes: `en es ko ja zh zh-tw de fr pt it ru`). There's even an Argentine Spanish mode (`language = argento`). |
 
 ## Requirements
 
@@ -56,7 +71,7 @@ Windows and forwards everything the game sends to the real controller over Bluet
 ## Install
 
 1. Pair the DualSense in *Settings > Bluetooth & devices* and leave it on.
-2. Download the latest zip from **[Releases](../../releases/latest)** and unzip it.
+2. Download the latest zip from **[Releases](https://github.com/dieldosh/ds5haptics/releases/latest)** and unzip it.
 3. Double-click **`instalar.bat`** (asks for administrator rights). It downloads and installs
    usbip-win2 and HidHide, sets everything up and enables start with Windows.
 4. Restart the PC. Done: the controller icon shows up next to the clock.
@@ -74,10 +89,11 @@ Windows and forwards everything the game sends to the real controller over Bluet
   menu. D-pad up/down picks a setting, left/right changes it, and circle (or the mic button) saves
   and closes. While it is open the game gets nothing from the controller. Haptics, speaker, mode
   and sensitivity are saved in the profile of the game that is open (or in `[general]` if there is
-  none); light bar brightness, screen light, notice sounds, their volume and the language always apply to every game. Haptics
-  brightness and notice volume change as you move, so you can feel, see and hear them; each haptics step
-  gives a short pulse at that strength, and the language switches right away; the mode switches when you
-  close the menu. It closes by itself after 10 seconds without input. Off with `settings_menu = no`.
+  none); light bar brightness, screen light, notice sounds, their volume and the language always
+  apply to every game (marked with `*`). Changes apply as you move: each haptics step gives a short
+  pulse at that strength, speaker and notice volume play a tick at the new level, the light bar
+  dims, and the language switches right away. The mode switches when you close the menu. It closes
+  by itself after 10 seconds without input. Off with `settings_menu = no`.
 - **Battery:** while there is no haptics or sound, ds5haptics stops sending to the controller so
   its Bluetooth radio can rest (`battery_saver`, on by default; the stats show how much it saved).
   `light_brightness = 30` dims the light bar (0 turns it off). Lowering the profile's `haptics`
@@ -176,6 +192,20 @@ Por Bluetooth, Windows y los juegos de PC solo reciben del DualSense lo básico:
 y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **DualSense
 "por cable" virtual**, y todo lo que el juego le manda lo reenvía al mando real por Bluetooth.
 
+> **Este es un fork de [dieldosh/ds5haptics](https://github.com/dieldosh/ds5haptics).** Además de lo del original, agrega:
+>
+> - un **menú de ajustes en el mando** (mantener el botón de micrófono): háptica, parlante, modo,
+>   luz, luz según la pantalla, sensibilidad, sonidos de aviso, su volumen e idioma, con íconos y
+>   respuesta al instante (un golpecito con la intensidad elegida, un toque con el volumen elegido);
+> - **sonidos de aviso** en vez de frases habladas (la voz de Windows ya no está), con su volumen;
+> - **11 idiomas**, con el inglés como texto de origen;
+> - escalones más bajos para el parlante (hasta x0.03) y varios arreglos en el parlante del mando.
+>
+> El fork todavía no tiene una versión empaquetada: instalá la
+> [versión original](https://github.com/dieldosh/ds5haptics/releases/latest) como se explica abajo, compilá
+> este fork con `build.bat`, cerrá ds5haptics (ícono de la bandeja > *Salir*) y copiá el
+> `ds5haptics.exe` nuevo sobre `C:\ds5haptics\ds5haptics.exe`.
+
 ## Qué hace
 
 | | |
@@ -187,12 +217,13 @@ y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **
 | 💥 **Háptica simulada** | En modo PS4/Xbox, el sonido del juego se vuelve háptica, además de la vibración clásica: suave para pisadas, lluvia y viento, a fondo para golpes y explosiones. |
 | 🧪 **Mods de DSX (experimental)** | Los mods hechos para DSX (gatillos adaptativos y luces en juegos como RDR2) andan también con ds5haptics, sin DSX. Incluso en modo PS4/Xbox. |
 | 📋 **Perfiles por juego** | Volumen del parlante, intensidad de la háptica y modo, por juego. Se aplican solos. |
-| 🔋 **Aviso de batería baja** | Con 15% o menos, la luz del botón de micrófono parpadea y el mando te lo dice. |
+| 🔋 **Aviso de batería baja** | Con 15% o menos, la luz del botón de micrófono parpadea y suena un aviso en el mando. |
 | 🔔 **Sonidos de aviso** | Campanitas cortas y suaves por el parlante del mando cuando ds5haptics se activa, cambia de modo o queda poca batería. |
 | 🎧 **Tu audio no se mueve** | Si Windows elige al mando como parlantes o micrófono, ds5haptics vuelve a poner los que tenías. |
+| ⚙️ **Menú de ajustes en el mando** | Mantené el **botón de micrófono** y cambiá háptica, volumen del parlante, modo, luces, sonidos de aviso e idioma con la cruceta, sin salir del juego. Cada cambio se siente y se escucha en el momento. |
 | 📊 **Estadísticas en pantalla** | Ícono en la bandeja y un cuadro semitransparente con el **botón de micrófono**: batería, modo, háptica, gatillos, parlante y latencia. |
 | 🚀 **Arranca con Windows** | Corre en segundo plano y se conecta solo cuando prendés el mando. |
-| 🌐 **11 idiomas** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Según el idioma de Windows, o el que elijas con `idioma = ko` (códigos: `en es ko ja zh zh-tw de fr pt it ru`). Y en argento, con `idioma = argento`. |
+| 🌐 **11 idiomas** | English, Español, 한국어, 日本語, 简体中文, 繁體中文, Deutsch, Français, Português, Italiano, Русский. Según el idioma de Windows, o el que elijas en el menú de ajustes o con `idioma = ko` (códigos: `en es ko ja zh zh-tw de fr pt it ru`). Y en argento, con `idioma = argento`. |
 
 ## Qué hace falta
 
@@ -205,7 +236,7 @@ y el parlante, en PC, solo funcionan por cable. ds5haptics crea en Windows un **
 ## Instalación
 
 1. Emparejá el DualSense por Bluetooth en *Configuración > Bluetooth y dispositivos* y dejalo prendido.
-2. Bajá el zip de la última versión en **[Releases](../../releases/latest)** y descomprimilo.
+2. Bajá el zip de la última versión en **[Releases](https://github.com/dieldosh/ds5haptics/releases/latest)** y descomprimilo.
 3. Hacé doble clic en **`instalar.bat`** (pide permisos de administrador). Baja e instala
    usbip-win2 y HidHide, configura todo y activa el inicio con Windows.
 4. Reiniciá la PC. Listo: aparece el ícono del mando junto al reloj.
